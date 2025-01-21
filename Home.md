@@ -1,61 +1,78 @@
-# Welcome to FlexonCLI Wiki 🚀
+# FLEXON Documentation
 
-Welcome to the official FlexonCLI Wiki! This comprehensive guide will help you understand and make the most of FlexonCLI, the next-generation data format and toolset.
+Welcome to the FLEXON documentation! FLEXON is a high-performance binary serialization format and library designed for efficient data transfer and storage.
 
-## 📚 Quick Navigation
+## Quick Navigation
 
-1. [Getting Started](Getting-Started)
-   - Installation
-   - Basic Usage
-   - Quick Examples
+### Getting Started
+- [Installation Guide](Installation-Guide)
+- [Quick Start](Quick-Start)
+- [Basic Concepts](Basic-Concepts)
+- [Type System](Type-System)
 
-2. [Command Reference](Command-Reference)
-   - Serialize
-   - Deserialize
-   - Benchmark
-   - Legacy Commands
+### Core Documentation
+- [API Reference](API-Reference)
+- [Binary Format](Binary-Format)
+- [Schema Validation](Schema-Validation)
+- [Performance Guide](Performance-Guide)
 
-3. [Features](Features)
-   - Encryption
-   - Schema Validation
-   - Binary Data Support
-   - AI Support
+### Advanced Topics
+- [Custom Types](Custom-Types)
+- [Error Handling](Error-Handling)
+- [Security Guide](Security-Guide)
+- [Threading Model](Threading-Model)
 
-4. [Language Support](Language-Support)
-   - Python
-   - Ruby
-   - PHP
-   - Java
-   - Other Languages
+### Integration
+- [ASP.NET Core](ASP.NET-Core)
+- [Entity Framework](Entity-Framework)
+- [gRPC Integration](gRPC-Integration)
+- [Cloud Services](Cloud-Services)
 
-5. [Advanced Topics](Advanced-Topics)
-   - Performance Optimization
-   - Security Best Practices
-   - AI Data Management
-   - Custom Schemas
+### Development
+- [Contributing Guide](Contributing)
+- [Building from Source](Building-from-Source)
+- [Testing Guide](Testing-Guide)
+- [Release Process](Release-Process)
 
-6. [API Reference](API-Reference)
-   - Core API
-   - Language Bindings
-   - Schema Definitions
+### Examples
+- [Basic Examples](Basic-Examples)
+- [Advanced Examples](Advanced-Examples)
+- [Performance Examples](Performance-Examples)
+- [Integration Examples](Integration-Examples)
 
-7. [Examples](Examples)
-   - Basic Usage
-   - Game State
-   - AI Data
-   - Secure Config
-   - Benchmarking
+### Reference
+- [FAQ](FAQ)
+- [Troubleshooting](Troubleshooting)
+- [Version History](Version-History)
+- [Migration Guide](Migration-Guide)
 
-8. [Contributing](Contributing)
-   - Development Setup
-   - Code Style
-   - Pull Requests
-   - Documentation
+## About FLEXON
 
-## 🌟 Latest Updates
+FLEXON is designed to be:
 
-- Added comprehensive AI data support
-- New language examples (PHP, Ruby)
-- Enhanced encryption options
-- Improved performance benchmarking
-- Extended schema validation
+- **Fast**: Optimized for high-performance serialization and deserialization
+- **Compact**: Efficient binary format that reduces data size
+- **Extensible**: Support for custom types and formats
+- **Secure**: Built-in validation and security features
+- **Easy to Use**: Simple API with comprehensive documentation
+
+## Key Features
+
+- Binary serialization format
+- Schema validation
+- Custom type support
+- Compression options
+- Thread safety
+- Buffer pooling
+- SIMD optimizations
+- Cross-platform support
+
+## Getting Help
+
+- [GitHub Issues](https://github.com/LoSkroefie/flexon-cli/issues)
+- [Stack Overflow](https://stackoverflow.com/questions/tagged/flexon)
+- [Community Chat](https://gitter.im/flexon-cli/community)
+
+## License
+
+FLEXON is licensed under the MIT License. See the [LICENSE](LICENSE) file for details.

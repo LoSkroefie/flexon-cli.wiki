@@ -1,243 +1,344 @@
-# Security Guide for FlexonCLI 🔐
+# Security Guide
 
-This guide covers security features and best practices for using FlexonCLI in your applications.
+## Overview
 
-## Encryption Support
+Security is a critical aspect of FLEXON. This guide covers security best practices, potential vulnerabilities, and mitigation strategies.
 
-### Available Algorithms
+## Data Security
 
-1. **AES-256 (Default)**
-   - Industry-standard symmetric encryption
-   - 256-bit key size
-   - CBC mode with PKCS7 padding
-   - Secure IV generation
+### 1. Input Validation
 
-2. **ChaCha20-Poly1305**
-   - Modern, high-performance encryption
-   - 256-bit key size
-   - Built-in authentication
-   - Excellent for mobile devices
-
-3. **Triple DES**
-   - Legacy support
-   - 168-bit effective key size
-   - Compatibility with older systems
-   - CBC mode operation
-
-### Usage Examples
-
-```bash
-# AES-256 (default)
-flexon-cli serialize -i data.json -o secure.flexon -e myKey
-
-# ChaCha20
-flexon-cli serialize -i data.json -o secure.flexon -e myKey ChaCha20
-
-# Triple DES
-flexon-cli serialize -i data.json -o secure.flexon -e myKey TripleDES
-```
-
-## Key Management
-
-### Best Practices
-
-1. **Key Generation**
-   - Use cryptographically secure random numbers
-   - Minimum 16 characters
-   - Mix of characters types
-
-2. **Key Storage**
-   - Never store in version control
-   - Use environment variables
-   - Consider key management services
-
-3. **Key Rotation**
-   - Regular key rotation
-   - Maintain key history
-   - Proper key disposal
-
-### Implementation
-
-```bash
-# Generate secure key
-flexon-cli keygen -o key.txt
-
-# Use environment variable
-export FLEXON_KEY="your-secure-key"
-flexon-cli serialize -i data.json -o secure.flexon -e $FLEXON_KEY
-```
-
-## Data Integrity
-
-### Fingerprinting
-
-```json
+```csharp
+public class SecurityValidator
 {
-  "security": {
-    "fingerprint": "sha256_hash",
-    "timestamp": "2025-01-21T01:54:15+02:00"
-  }
+    public void ValidateInput(byte[] data)
+    {
+        // Check size limits
+        if (data.Length > MaxDataSize)
+            throw new SecurityException("Data exceeds size limit");
+
+        // Validate magic number
+        if (!IsValidMagicNumber(data))
+            throw new SecurityException("Invalid data format");
+
+        // Check for malicious content
+        if (ContainsMaliciousPatterns(data))
+            throw new SecurityException("Potentially malicious content");
+    }
 }
 ```
 
-### Audit Trails
+### 2. Schema Validation
 
-```json
-{
-  "security": {
-    "auditTrail": [
-      {
-        "action": "create",
-        "timestamp": "2025-01-21T01:54:15+02:00",
-        "user": "system"
-      }
-    ]
-  }
-}
-```
-
-## Schema Validation
-
-### Security Schema
-```json
-{
-  "type": "object",
-  "required": ["security"],
-  "properties": {
-    "security": {
-      "type": "object",
-      "required": ["fingerprint", "auditTrail"],
-      "properties": {
-        "fingerprint": {
-          "type": "string",
-          "pattern": "^[a-f0-9]{64}$"
+```csharp
+var schema = @"{
+    'type': 'object',
+    'properties': {
+        'id': { 
+            'type': 'string',
+            'pattern': '^[A-Za-z0-9]+$'
         },
-        "auditTrail": {
-          "type": "array",
-          "items": {
-            "type": "object",
-            "required": ["action", "timestamp"]
-          }
+        'data': {
+            'type': 'string',
+            'maxLength': 1000
         }
-      }
-    }
-  }
-}
-```
+    },
+    'additionalProperties': false
+}";
 
-## Secure Configuration
-
-### Example
-```json
+var options = new FlexonOptions
 {
-  "database": {
-    "host": "localhost",
-    "port": 5432,
-    "credentials": {
-      "encrypted": true,
-      "data": "base64_encrypted_string"
-    }
-  }
-}
+    EnableValidation = true,
+    Schema = FlexonSchema.FromString(schema)
+};
 ```
 
-### Usage
-```bash
-# Store secure config
-flexon-cli serialize -i config.json -o config.flexon -e myKey -s config_schema.json
+### 3. Sensitive Data Handling
 
-# Load config
-flexon-cli deserialize -i config.flexon -o config.json -e myKey
+```csharp
+public class SecureData : IDisposable
+{
+    private byte[] _sensitiveData;
+
+    public void SetData(byte[] data)
+    {
+        _sensitiveData = data;
+    }
+
+    public void Dispose()
+    {
+        if (_sensitiveData != null)
+        {
+            Array.Clear(_sensitiveData, 0, _sensitiveData.Length);
+            _sensitiveData = null;
+        }
+    }
+}
 ```
 
 ## Network Security
 
-### Best Practices
+### 1. Transport Security
 
-1. **Transport Security**
-   - Use HTTPS for transfers
-   - Implement rate limiting
-   - Validate certificates
+```csharp
+public class SecureTransport
+{
+    private readonly HttpClient _client;
 
-2. **API Security**
-   - Implement authentication
-   - Use API keys
-   - Log access attempts
+    public SecureTransport()
+    {
+        var handler = new HttpClientHandler
+        {
+            SslProtocols = SslProtocols.Tls12 | SslProtocols.Tls13
+        };
+        _client = new HttpClient(handler);
+    }
 
-3. **Error Handling**
-   - Don't expose internals
-   - Sanitize error messages
-   - Proper logging
+    public async Task SendSecurely(byte[] data, string endpoint)
+    {
+        using var content = new FlexonContent(data);
+        await _client.PostAsync(endpoint, content);
+    }
+}
+```
+
+### 2. Authentication
+
+```csharp
+public class SecureClient
+{
+    private readonly string _apiKey;
+    private readonly IAuthenticationProvider _auth;
+
+    public async Task<byte[]> GetSecureData()
+    {
+        var token = await _auth.GetTokenAsync();
+        using var request = new HttpRequestMessage
+        {
+            Headers = { Authorization = new AuthenticationHeaderValue("Bearer", token) }
+        };
+        
+        // Make request
+    }
+}
+```
+
+### 3. Rate Limiting
+
+```csharp
+public class RateLimiter
+{
+    private readonly SemaphoreSlim _semaphore;
+    private readonly Dictionary<string, TokenBucket> _buckets;
+
+    public async Task<bool> AllowRequest(string clientId)
+    {
+        await _semaphore.WaitAsync();
+        try
+        {
+            return _buckets[clientId].TryConsume();
+        }
+        finally
+        {
+            _semaphore.Release();
+        }
+    }
+}
+```
+
+## Cryptography
+
+### 1. Encryption
+
+```csharp
+public class FlexonEncryption
+{
+    private readonly byte[] _key;
+    private readonly byte[] _iv;
+
+    public byte[] Encrypt(byte[] data)
+    {
+        using var aes = Aes.Create();
+        aes.Key = _key;
+        aes.IV = _iv;
+
+        using var encryptor = aes.CreateEncryptor();
+        return encryptor.TransformFinalBlock(data, 0, data.Length);
+    }
+
+    public byte[] Decrypt(byte[] encrypted)
+    {
+        using var aes = Aes.Create();
+        aes.Key = _key;
+        aes.IV = _iv;
+
+        using var decryptor = aes.CreateDecryptor();
+        return decryptor.TransformFinalBlock(encrypted, 0, encrypted.Length);
+    }
+}
+```
+
+### 2. Hashing
+
+```csharp
+public class FlexonHash
+{
+    public byte[] ComputeHash(byte[] data)
+    {
+        using var sha256 = SHA256.Create();
+        return sha256.ComputeHash(data);
+    }
+
+    public bool VerifyHash(byte[] data, byte[] hash)
+    {
+        var computed = ComputeHash(data);
+        return computed.SequenceEqual(hash);
+    }
+}
+```
+
+### 3. Key Management
+
+```csharp
+public class KeyManager
+{
+    private readonly ISecretStore _secretStore;
+
+    public async Task<byte[]> GetEncryptionKey(string keyId)
+    {
+        return await _secretStore.GetSecretAsync(keyId);
+    }
+
+    public async Task RotateKey(string keyId)
+    {
+        var newKey = GenerateKey();
+        await _secretStore.SetSecretAsync(keyId, newKey);
+    }
+
+    private byte[] GenerateKey()
+    {
+        using var rng = new RNGCryptoServiceProvider();
+        var key = new byte[32];
+        rng.GetBytes(key);
+        return key;
+    }
+}
+```
+
+## Access Control
+
+### 1. Permission System
+
+```csharp
+public class PermissionManager
+{
+    public bool CheckPermission(string userId, string resource, string action)
+    {
+        var permissions = GetUserPermissions(userId);
+        return permissions.Contains($"{resource}:{action}");
+    }
+
+    public void GrantPermission(string userId, string resource, string action)
+    {
+        var permissions = GetUserPermissions(userId);
+        permissions.Add($"{resource}:{action}");
+        SavePermissions(userId, permissions);
+    }
+}
+```
+
+### 2. Role-Based Access
+
+```csharp
+public class RoleBasedAccess
+{
+    private readonly Dictionary<string, HashSet<string>> _rolePermissions;
+
+    public bool HasPermission(string role, string permission)
+    {
+        return _rolePermissions.TryGetValue(role, out var permissions) &&
+               permissions.Contains(permission);
+    }
+}
+```
+
+### 3. Audit Logging
+
+```csharp
+public class AuditLogger
+{
+    private readonly ILogger _logger;
+
+    public void LogAccess(string userId, string resource, string action)
+    {
+        _logger.LogInformation(
+            "User {User} performed {Action} on {Resource}",
+            userId, action, resource);
+    }
+
+    public void LogSecurityEvent(string eventType, string details)
+    {
+        _logger.LogWarning(
+            "Security event {Type}: {Details}",
+            eventType, details);
+    }
+}
+```
+
+## Best Practices
+
+### 1. General Security
+
+- Validate all input
+- Use encryption for sensitive data
+- Implement proper access control
+- Keep dependencies updated
+- Follow security standards
+
+### 2. Data Protection
+
+- Clear sensitive data from memory
+- Use secure random numbers
+- Implement proper key management
+- Regular security audits
+
+### 3. Network Security
+
+- Use TLS 1.2 or later
+- Implement rate limiting
+- Use proper authentication
+- Monitor for attacks
+
+### 4. Error Handling
+
+- Don't expose sensitive information in errors
+- Log security events
+- Implement proper error recovery
+- Monitor error patterns
 
 ## Security Checklist
 
-### Development
-- [ ] Use latest version
-- [ ] Implement proper key management
-- [ ] Enable schema validation
-- [ ] Configure audit logging
-- [ ] Use secure random numbers
+1. **Input Validation**
+   - [ ] Schema validation
+   - [ ] Size limits
+   - [ ] Content validation
 
-### Deployment
-- [ ] Secure key storage
-- [ ] Regular key rotation
-- [ ] Access control
-- [ ] Audit trail monitoring
-- [ ] Backup strategy
+2. **Data Protection**
+   - [ ] Encryption at rest
+   - [ ] Secure key storage
+   - [ ] Memory protection
 
-### Maintenance
-- [ ] Regular updates
-- [ ] Security patches
-- [ ] Log review
-- [ ] Access audit
-- [ ] Key rotation
+3. **Network Security**
+   - [ ] TLS configuration
+   - [ ] Authentication
+   - [ ] Rate limiting
 
-## Common Vulnerabilities
+4. **Access Control**
+   - [ ] Permission system
+   - [ ] Role-based access
+   - [ ] Audit logging
 
-### Prevention
-
-1. **Key Exposure**
-   - Use environment variables
-   - Implement key rotation
-   - Secure storage
-
-2. **Data Leakage**
-   - Encrypt sensitive data
-   - Implement access control
-   - Audit access
-
-3. **Schema Bypass**
-   - Enforce validation
-   - Use strict schemas
-   - Version control
-
-## Emergency Procedures
-
-### Key Compromise
-1. Rotate compromised keys
-2. Re-encrypt affected data
-3. Review access logs
-4. Update security measures
-
-### Data Breach
-1. Identify affected data
-2. Rotate security credentials
-3. Notify affected parties
-4. Review security measures
-
-## Additional Resources
-
-1. **Documentation**
-   - [Encryption Guide](Encryption-Guide)
-   - [Schema Reference](Schema-Reference)
-   - [API Security](API-Security)
-
-2. **Tools**
-   - Key generation utilities
-   - Validation tools
-   - Audit tools
-
-3. **Examples**
-   - Secure configurations
-   - Key management
-   - Access control
+5. **Monitoring**
+   - [ ] Security logging
+   - [ ] Error tracking
+   - [ ] Performance monitoring

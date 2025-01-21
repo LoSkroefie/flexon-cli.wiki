@@ -1,137 +1,215 @@
-# FlexonCLI Command Reference 📚
+# Command Reference
 
-## Core Commands
+## Global Options
 
-### serialize
-Convert files to Flexon format
-
-```bash
-flexon-cli serialize [options]
-
-Options:
-  -i, --input     Input file(s) to process. Can be specified multiple times
-  -o, --output    Output Flexon file
-  -s, --schema    JSON schema file for validation
-  -e, --encrypt   Encryption key and optional algorithm
-  -b, --benchmark Run performance benchmarks
-
-Examples:
-  flexon-cli serialize -i input.json -o output.flexon
-  flexon-cli serialize -i data.json -i image.png -o package.flexon
-  flexon-cli serialize -i input.json -o secure.flexon -e myKey ChaCha20
-```
-
-### deserialize
-Convert Flexon files back to original format
+These options apply to all commands:
 
 ```bash
-flexon-cli deserialize [options]
-
-Options:
-  -i, --input     Input Flexon file
-  -o, --output    Output directory or file
-  -e, --encrypt   Encryption key (if file is encrypted)
-  -b, --benchmark Run performance benchmarks
-
-Examples:
-  flexon-cli deserialize -i package.flexon -o ./output_dir
-  flexon-cli deserialize -i encrypted.flexon -o data.json -e myKey
+--help, -h      Show help information
+--version, -v   Show version information
+--quiet, -q     Suppress output except errors
+--verbose       Show detailed output
+--no-color      Disable colored output
 ```
 
-### benchmark
-Run performance tests
-
-```bash
-flexon-cli benchmark [options]
-
-Options:
-  -i, --input     Input file to benchmark
-  -o, --output    Output file for benchmark results
-  -e, --encrypt   Include encryption in benchmark
-  -b, --benchmark Show detailed metrics
-
-Metrics Reported:
-  - Serialization time
-  - Deserialization time
-  - Compression ratio
-  - Memory usage
-  - Throughput (MB/s)
-
-Examples:
-  flexon-cli benchmark -i large_dataset.json -o benchmark.flexon -b
-  flexon-cli benchmark -i data.json -o secure.flexon -e myKey -b
-```
-
-## Legacy Commands
+## Commands
 
 ### encode
-Convert JSON to Flexon (legacy support)
+
+Convert JSON to FLEXON format.
+
 ```bash
-flexon-cli encode <input> <output> [key] [algorithm]
+flexon-cli encode [options] <input> <output>
+```
+
+Options:
+```
+--compress, -c              Enable compression
+--compression-level <1-9>   Set compression level (default: 6)
+--schema <file>            Validate against schema during encoding
+--type-check               Enforce strict type checking
+--no-validation           Skip validation checks
+```
+
+Example:
+```bash
+# Basic encoding
+flexon-cli encode input.json output.flexon
+
+# With compression
+flexon-cli encode -c input.json output.flexon
+
+# With schema validation
+flexon-cli encode --schema schema.json input.json output.flexon
 ```
 
 ### decode
-Convert Flexon to JSON (legacy support)
+
+Convert FLEXON to JSON format.
+
 ```bash
-flexon-cli decode <input> <output> [key]
+flexon-cli decode [options] <input> <output>
+```
+
+Options:
+```
+--pretty, -p               Pretty print JSON output
+--indent <spaces>         Set indentation (default: 2)
+--type-hints             Include type information comments
+--encoding <encoding>     Specify output encoding (default: UTF-8)
+```
+
+Example:
+```bash
+# Basic decoding
+flexon-cli decode input.flexon output.json
+
+# Pretty printed output
+flexon-cli decode -p input.flexon output.json
+
+# Custom indentation
+flexon-cli decode --pretty --indent 4 input.flexon output.json
 ```
 
 ### inspect
-View contents of a Flexon file
+
+Examine FLEXON file contents.
+
 ```bash
-flexon-cli inspect <input> [output]
+flexon-cli inspect [options] <input> [output]
+```
+
+Options:
+```
+--format <json|text>      Output format (default: text)
+--detailed, -d           Show detailed type information
+--structure              Show structure overview
+--stats                  Show statistics
+```
+
+Example:
+```bash
+# Basic inspection
+flexon-cli inspect data.flexon
+
+# Detailed JSON output
+flexon-cli inspect --format json --detailed data.flexon
+
+# Save inspection report
+flexon-cli inspect --stats data.flexon report.txt
 ```
 
 ### validate
-Validate Flexon against schema
+
+Validate FLEXON file against schema.
+
 ```bash
-flexon-cli validate <input> <schema>
+flexon-cli validate [options] <input> <schema>
 ```
 
-### encrypt
-Encrypt an existing Flexon file
-```bash
-flexon-cli encrypt <input> <output> <key> [algorithm]
-
-Supported Algorithms:
-  - AES256 (default)
-  - ChaCha20
-  - TripleDES
+Options:
+```
+--strict                 Enable strict validation
+--format <text|json>     Error format (default: text)
+--max-errors <number>    Maximum errors to report (default: 10)
+--ignore-unknown        Ignore unknown properties
 ```
 
-### decrypt
-Decrypt an encrypted Flexon file
+Example:
 ```bash
-flexon-cli decrypt <input> <output> <key>
+# Basic validation
+flexon-cli validate data.flexon schema.json
+
+# Strict validation with JSON output
+flexon-cli validate --strict --format json data.flexon schema.json
 ```
 
-## Common Options
+### benchmark
 
-### Encryption Algorithms
-- **AES256** (default): Industry-standard symmetric encryption
-- **ChaCha20**: High-performance modern encryption
-- **TripleDES**: Legacy system compatibility
+Run performance benchmarks.
 
-### Input/Output
-- Single file operations
-- Multiple file packaging
-- Directory output for deserialization
+```bash
+flexon-cli benchmark [options] [input]
+```
 
-### Schema Validation
-- JSON Schema support
-- Custom schema validation
-- AI data schemas
+Options:
+```
+--operation <serialize|deserialize>   Operation to benchmark
+--iterations <number>                Number of iterations
+--size <bytes>                      Test data size
+--compare                           Compare with other formats
+```
 
-### Benchmarking
-- Performance metrics
-- Compression ratios
-- Encryption overhead
+Example:
+```bash
+# Basic benchmark
+flexon-cli benchmark data.flexon
 
-## Error Handling
+# Specific operation benchmark
+flexon-cli benchmark --operation serialize --iterations 1000 data.flexon
+```
 
-Common error codes and their meanings:
-- **E001**: File not found
-- **E002**: Invalid encryption key
-- **E003**: Schema validation failed
-- **E004**: Unsupported file type
-- **E005**: Insufficient permissions
+### convert
+
+Batch convert files between formats.
+
+```bash
+flexon-cli convert [options] <source> <destination>
+```
+
+Options:
+```
+--recursive, -r          Process directories recursively
+--pattern <pattern>      File pattern to match
+--preserve              Preserve directory structure
+--overwrite            Overwrite existing files
+```
+
+Example:
+```bash
+# Convert directory
+flexon-cli convert --recursive source/ destination/
+
+# Convert specific files
+flexon-cli convert --pattern "*.json" source/ destination/
+```
+
+## Environment Variables
+
+- `FLEXON_HOME`: Installation directory
+- `FLEXON_CONFIG`: Configuration file location
+- `FLEXON_SCHEMA_PATH`: Schema search path
+- `FLEXON_COMPRESSION`: Default compression level
+- `FLEXON_NO_COLOR`: Disable colored output
+
+## Configuration File
+
+Default location: `~/.flexon/config.json`
+
+```json
+{
+  "compression": {
+    "enabled": true,
+    "level": 6
+  },
+  "validation": {
+    "strict": false,
+    "maxErrors": 10
+  },
+  "output": {
+    "color": true,
+    "format": "text",
+    "indent": 2
+  }
+}
+```
+
+## Exit Codes
+
+- 0: Success
+- 1: General error
+- 2: Invalid arguments
+- 3: File error
+- 4: Schema error
+- 5: Validation error
+- 6: Permission error
