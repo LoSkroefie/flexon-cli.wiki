@@ -1,73 +1,58 @@
-# FLEXON Documentation
+# FLEXON CLI Wiki
 
-Welcome to the FLEXON documentation! FLEXON is a high-performance binary serialization format and library designed for efficient data transfer and storage.
+Welcome to the FLEXON CLI Wiki! This is your comprehensive guide to using FLEXON, the next-generation binary data format.
 
-## Quick Navigation
+## Latest Version: 1.2.0 (January 21, 2025)
 
-### Getting Started
-- [Installation Guide](Installation-Guide)
-- [Quick Start](Quick-Start)
-- [Basic Concepts](Basic-Concepts)
-- [Type System](Type-System)
-
-### Core Documentation
-- [API Reference](API-Reference)
-- [Binary Format](Binary-Format)
-- [Schema Validation](Schema-Validation)
-- [Performance Guide](Performance-Guide)
-
-### Advanced Topics
-- [Custom Types](Custom-Types)
-- [Error Handling](Error-Handling)
-- [Security Guide](Security-Guide)
-- [Threading Model](Threading-Model)
-
-### Integration
-- [ASP.NET Core](ASP.NET-Core)
-- [Entity Framework](Entity-Framework)
-- [gRPC Integration](gRPC-Integration)
-- [Cloud Services](Cloud-Services)
-
-### Development
-- [Contributing Guide](Contributing)
-- [Building from Source](Building-from-Source)
-- [Testing Guide](Testing-Guide)
-- [Release Process](Release-Process)
-
-### Examples
-- [Basic Examples](Basic-Examples)
-- [Advanced Examples](Advanced-Examples)
-- [Performance Examples](Performance-Examples)
-- [Integration Examples](Integration-Examples)
-
-### Reference
-- [FAQ](FAQ)
-- [Troubleshooting](Troubleshooting)
-- [Version History](Version-History)
-- [Migration Guide](Migration-Guide)
-
-## About FLEXON
-
-FLEXON is designed to be:
-
-- **Fast**: Optimized for high-performance serialization and deserialization
-- **Compact**: Efficient binary format that reduces data size
-- **Extensible**: Support for custom types and formats
-- **Secure**: Built-in validation and security features
-- **Easy to Use**: Simple API with comprehensive documentation
+FLEXON CLI is a revolutionary binary data format and toolset that combines the simplicity of JSON with the power and efficiency of binary encoding.
 
 ## Key Features
 
-- Binary serialization format
-- Schema validation
-- Custom type support
-- Compression options
-- Thread safety
-- Buffer pooling
-- SIMD optimizations
-- Cross-platform support
+- ** Ultra-Compact Storage**
+  - Binary format reduces file size by up to 80%
+  - Built-in compression (GZip, Deflate, Brotli)
+  - Efficient memory usage with buffer pooling
 
-## Getting Help
+- ** High Performance**
+  - SIMD-optimized operations
+  - Thread-safe concurrent processing
+  - Blazing-fast serialization and deserialization
+
+- ** Security Features**
+  - AES-256 encryption (default)
+  - ChaCha20-Poly1305 support
+  - Triple DES for legacy systems
+  - Schema validation with detailed error reporting
+
+- ** Compatibility**
+  - Full JSON compatibility
+  - Cross-platform support (Windows, Linux, macOS)
+  - Multiple programming language bindings
+
+- ** Data Types Support**
+  - All JSON data types
+  - Binary data (images, files)
+  - DateTime, UUID
+  - Custom type extensions
+
+## Getting Started
+
+- [Installation Guide](Installation-Guide)
+- [Quick Start Guide](Quick-Start-Guide)
+- [Basic Concepts](Basic-Concepts)
+- [Command Line Usage](Command-Line-Usage)
+- [API Reference](API-Reference)
+- [Examples](Examples)
+
+## Advanced Topics
+
+- [Schema Validation](Schema-Validation)
+- [Encryption Guide](Encryption-Guide)
+- [Performance Optimization](Performance-Optimization)
+- [Binary Data Handling](Binary-Data-Handling)
+- [Error Handling](Error-Handling)
+
+## Community
 
 - [GitHub Issues](https://github.com/LoSkroefie/flexon-cli/issues)
 - [Stack Overflow](https://stackoverflow.com/questions/tagged/flexon)
